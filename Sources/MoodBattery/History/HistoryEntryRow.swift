@@ -101,9 +101,17 @@ struct HistoryEntryRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(Self.timeFormatter.string(from: entry.timestamp))
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+            // The favourite star sits under the time, which is wider, so the row needs no extra room for it.
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(Self.timeFormatter.string(from: entry.timestamp))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                if entry.isFavourite {
+                    FavouriteStar()
+                        .font(.system(size: 10))
+                        .accessibilityLabel("Favourite")
+                }
+            }
         }
         .padding(.vertical, 10)
         .padding(.horizontal, Self.horizontalPadding)

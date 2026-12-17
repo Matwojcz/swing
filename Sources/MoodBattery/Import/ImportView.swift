@@ -11,6 +11,8 @@ struct EditableImportEntry: Identifiable {
     var localDate: String? = nil
     var tags: [String] = []
     var tagModelVersion: String? = nil
+    /// From an export: whether the day was a favourite.
+    var isFavourite = false
     /// The title as the file had it, so an edit in the review sheet can mark model tags out of date.
     private var importedTitle: String = ""
 
@@ -31,6 +33,7 @@ struct EditableImportEntry: Identifiable {
         self.localDate = entry.localDate
         self.tags = entry.tags
         self.tagModelVersion = entry.tagModelVersion
+        self.isFavourite = entry.isFavourite
         self.importedTitle = self.title
     }
 
@@ -41,7 +44,7 @@ struct EditableImportEntry: Identifiable {
         return MoodEntry(id: nil, mood: mood, flavour: flavour,
                          title: title.isEmpty ? nil : title, note: note.isEmpty ? nil : note,
                          timestamp: timestamp, localDate: localDate, tags: tags,
-                         tagModelVersion: retitled ? nil : tagModelVersion)
+                         tagModelVersion: retitled ? nil : tagModelVersion, isFavourite: isFavourite)
     }
 }
 

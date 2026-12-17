@@ -12,6 +12,7 @@ struct MoodEntryEditor: View {
     @State private var flavour: Double = 0
     @State private var title: String = ""
     @State private var note: String = ""
+    @State private var isFavourite = false
     @State private var saveError: String?
     @AppStorage(Lens.storageKey) private var lens: Lens = .none
     @Environment(\.cycleCalendar) private var cycle
@@ -131,8 +132,11 @@ struct MoodEntryEditor: View {
                     .font(.caption)
                 }
 
-                Button("Log entry", action: save)
-                    .modifier(GlassButtonModifier())
+                HStack(spacing: 8) {
+                    Button("Log entry", action: save)
+                        .modifier(GlassButtonModifier())
+                    FavouriteButton(isFavourite: $isFavourite)
+                }
 
                 if let saveError {
                     Text(saveError)
@@ -222,13 +226,15 @@ struct MoodEntryEditor: View {
             flavour: flavour,
             title: title.isEmpty ? nil : title,
             note: note.isEmpty ? nil : note,
-            timestamp: entryDate
+            timestamp: entryDate,
+            isFavourite: isFavourite
         )
         if let error = onSaveRequest?(entry) {
             saveError = error
         } else {
             title = ""
             note = ""
+            isFavourite = false
             saveError = nil
             onSave?()
         }

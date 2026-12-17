@@ -5,7 +5,7 @@ import Foundation
 enum ExportService {
     /// Builds a CSV representation with a header row and ISO-8601 timestamps. `ExportFileImporter` reads it back.
     static func csv(from entries: [MoodEntry]) -> String {
-        let header = "id,mood,flavour,title,note,timestamp,localDate,tags,tagModelVersion"
+        let header = "id,mood,flavour,title,note,timestamp,localDate,tags,tagModelVersion,isFavourite"
         let rows = entries.map { e in
             let fields: [String] = [
                 e.id.map(String.init) ?? "",
@@ -16,7 +16,8 @@ enum ExportService {
                 iso8601Formatter.string(from: e.timestamp),
                 e.localDate,
                 e.tags.joined(separator: ";"),
-                csvEscape(e.tagModelVersion ?? "")
+                csvEscape(e.tagModelVersion ?? ""),
+                String(e.isFavourite)
             ]
             return fields.joined(separator: ",")
         }

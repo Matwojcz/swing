@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The small card shown when hovering a dot on the diagram: the day's mood and tags, and a line when the day stands
-/// out ("Lowest since 26 Oct", or "As low as 24 Aug" when an earlier day matched it). On the year scale a dot is a week: its average and its lowest and highest day.
+/// The small card shown when hovering a dot on the diagram: the day's mood and tags, a line when the day stands
+/// out ("Lowest since 26 Oct", or "As low as 24 Aug" when an earlier day matched it), and whether it's a favourite. On the year scale a dot is a week: its average and its lowest and highest day.
 struct DayHoverCard: View {
     let date: Date
     /// On the year scale a dot is a week's average.
@@ -14,6 +14,7 @@ struct DayHoverCard: View {
     let label: String
     var tags: [MoodTag] = []
     var record: DayRecord.Result? = nil
+    var isFavourite = false
 
     private static let dayFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -61,6 +62,15 @@ struct DayHoverCard: View {
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
+            if isFavourite {
+                Label {
+                    Text("Favourite")
+                } icon: {
+                    FavouriteStar()
+                }
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -88,7 +98,8 @@ struct DayHoverCard: View {
 
 #Preview {
     DayHoverCard(date: Date(), isWeek: false, mood: 3.6, flavour: 0.4, label: "dipping", tags: [.low, .foggy, .flat],
-                 record: .init(kind: .lowest, since: Calendar.current.date(byAdding: .day, value: -20, to: Date()), tiedWith: nil))
+                 record: .init(kind: .lowest, since: Calendar.current.date(byAdding: .day, value: -20, to: Date()), tiedWith: nil),
+                 isFavourite: true)
         .frame(width: 230)
         .padding()
 }

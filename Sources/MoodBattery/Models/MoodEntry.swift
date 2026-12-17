@@ -21,13 +21,16 @@ struct MoodEntry: Identifiable, Codable, Equatable {
     /// Model and prompt version that produced `tags`, or `manualTagVersion` when they were set by hand;
     /// nil means the entry has never been tagged or its tags are out of date.
     var tagModelVersion: String?
+    /// A day worth remembering, marked with the star. Found with the search word "favourite" or the star by the search field.
+    var isFavourite: Bool
 
     /// Stored in `tagModelVersion` for tags picked by hand, which "Auto-tag all" leaves alone.
     static let manualTagVersion = "manual"
 
     /// Creates an entry; `localDate` defaults to the day of `timestamp` in the current time zone.
     init(id: Int64?, mood: Double, flavour: Double, title: String? = nil, note: String? = nil,
-         timestamp: Date, localDate: String? = nil, tags: [String] = [], tagModelVersion: String? = nil) {
+         timestamp: Date, localDate: String? = nil, tags: [String] = [], tagModelVersion: String? = nil,
+         isFavourite: Bool = false) {
         self.id = id
         self.mood = mood
         self.flavour = flavour
@@ -37,6 +40,7 @@ struct MoodEntry: Identifiable, Codable, Equatable {
         self.localDate = localDate ?? Self.localDateString(for: timestamp)
         self.tags = tags
         self.tagModelVersion = tagModelVersion
+        self.isFavourite = isFavourite
     }
 
     /// The entry's tags that are still in the closed vocabulary, in stored order.

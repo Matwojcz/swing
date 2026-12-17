@@ -1,6 +1,6 @@
 # Swing
 
-**v1.4.2**
+**v1.4.3**
 
 A personal, visual mood tracker for macOS. Not a clinical tool — a way to
 log and reflect on mood state over time. Labels use neutral everyday words
@@ -59,7 +59,8 @@ around it.
   becomes an episode, or disappears without a trace if the run fades. It
   only counts days: no alerts, advice or predictions.
 - **Hover a dot** — rest the pointer on a dot (it doesn't react while
-  scrolling or passing over) and a small card shows that day's mood, band and tags, and a
+  scrolling or passing over) and a small card shows that day's mood, band and tags, "Favourite"
+  for a favourite day, and a
   line when the day stands out: "Lowest since 26 Oct" or "Highest since 14
   Jul" (only when nothing lower or higher was logged for at least two weeks),
   or "As low as 24 Aug" when an earlier day in that stretch matched it. On the
@@ -67,7 +68,14 @@ around it.
 - **Entry detail panel** — tap any entry to view and inline-edit all
   fields (double-click mood, flavour, title, note, or the tags). Shows the
   entry's tags, an Auto-tag button, and (in the PMDD lens) a "Period started
-  on this day" checkbox. Delete entries here.
+  on this day" checkbox. The star marks the day as a favourite. Delete entries here.
+- **Favourites** — a star for days worth remembering: next to "Log entry"
+  while writing, or in the detail panel at any time (click again to unmark).
+  Favourite days carry a small star in the history list and say "Favourite"
+  on the hover card. The star by the search field shows only favourite days
+  (with their dots ringed on the diagram), on its own or within a search, and
+  the search word favourite finds them too: favourite low, or
+  favourite "Iris".
 - **On-device AI tagging** — Gemma 4 E2B, run locally through llama.cpp,
   reads an entry's title and note and picks up to four tags from a fixed list
   of feelings (low, flat, anxious, calm, hopeful, energised…): one or two for
@@ -94,12 +102,13 @@ around it.
   shown in a review sheet before anything is saved. A Markdown diary (`.md`):
   dates and mood/flavour come from field lines (`Mood: 4.8. Flavour: 0.4`, one
   per line or together) or are estimated from the text. A CSV or JSON file
-  exported from Swing (`.csv` or `.json`): entries come back as exported, with their day and tags (and
-  whether the tags were picked by hand); rows with a missing or out-of-range
+  exported from Swing (`.csv` or `.json`): entries come back as exported, with their day, tags (and
+  whether the tags were picked by hand) and favourites; rows with a missing or out-of-range
   value are left out and counted. Days that already have an entry are skipped.
 - **Search** — the toolbar search field has two kinds of search, and every
   word must match. Plain words find tags ("lonely") and mood band names in the
-  current lens ("lifted", "hypomania") and nothing else, so low means low days,
+  current lens ("lifted", "hypomania"), and favourite finds favourite days;
+  nothing else, so low means low days,
   never "a low hum" in a note. Words in quote marks ("Dark Souls") find titles
   and notes only, as a phrase, once the closing quote is typed. The two can be
   combined: lonely "Iris". Matching
@@ -113,8 +122,8 @@ around it.
   row shows why it matched (an outlined tag, a highlighted title, or the
   matching line of the note or band name), and the detail panel highlights the
   same. Up/down arrows step through the matches, Return jumps to the newest one.
-- **Data export and backups** — export all entries (with their tags and where
-  the tags came from) as CSV or JSON from the toolbar menu; Import reads both
+- **Data export and backups** — export all entries (with their tags, where
+  the tags came from, and whether the day is a favourite) as CSV or JSON from the toolbar menu; Import reads both
   back. The same menu also opens the two backup folders (see
   Database) and has "Clear all entries". Debug builds add a dummy-data
   seeder there.
@@ -173,6 +182,7 @@ migrated by GRDB on launch. Table `moodEntry`:
 | `localDate` | text     | `yyyy-MM-dd` calendar day the entry belongs to           |
 | `tags`      | text     | JSON array of AI tag names, `[]` when untagged           |
 | `tagModelVersion` | text | Model and prompt version behind `tags`, `manual` if picked by hand; null if never tagged or out of date |
+| `isFavourite` | boolean | Whether the day is a favourite (starred), false by default |
 
 Swing copies the database once a day into `Backups/` next to it
 (`moodbattery-yyyy-MM-dd.sqlite`, taken on launch and when you return to the
@@ -215,12 +225,13 @@ Tools:
 
 | Tool                  | Arguments                                              | Purpose                                  |
 |-----------------------|--------------------------------------------------------|------------------------------------------|
-| `save_mood_entry`     | `mood`, `flavour`, `title?`, `note?`, `timestamp?`     | Log an entry (defaults to now)           |
+| `save_mood_entry`     | `mood`, `flavour`, `title?`, `note?`, `timestamp?`, `favourite?` | Log an entry (defaults to now) |
 | `update_mood_entry`   | `entry_id`, plus any of the fields above               | Change fields of an entry                |
 | `list_recent_entries` | `count?` (default 10, max 100)                         | Newest entries first                     |
 | `get_entry`           | `entry_id`                                             | Full details of one entry, with tags     |
 | `delete_entry`        | `entry_id`                                             | Delete an entry                          |
 | `search_entries`      | `query`, `limit?` (default 20)                         | Whole-word search of titles and notes    |
+| `favourite_entries`   | `limit?` (default 50)                                  | The favourite days, newest first         |
 | `entries_for_date`    | `date` (`YYYY-MM-DD`)                                  | All entries for a day                    |
 | `mood_summary`        | `days?` (default 7)                                    | Average, range and count over a period   |
 | `entries_in_range`    | `start`, `end?` (default today), `full_notes?`         | Every entry in a period, whole notes     |
@@ -233,7 +244,7 @@ that already has one is refused. Timestamps must be ISO 8601 (local time
 unless they carry an offset) and are stored in the one format the app reads.
 Changing a title or note marks model-made tags as out of date. Entries are
 shown with their tags and where the tags came from (model, by hand, or out of
-date).
+date), and favourite days are marked as such.
 
 `range_summary` gives the numbers a written summary should quote, worked out
 rather than estimated: days logged, mood average and range, days per band (in

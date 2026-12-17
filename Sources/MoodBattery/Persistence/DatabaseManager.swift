@@ -192,6 +192,12 @@ final class DatabaseManager {
             }
         }
 
+        migrator.registerMigration("addFavourite") { db in
+            try db.alter(table: "moodEntry") { t in
+                t.add(column: "isFavourite", .boolean).notNull().defaults(to: false)
+            }
+        }
+
         return migrator
     }
 }

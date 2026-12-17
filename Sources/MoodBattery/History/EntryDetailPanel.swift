@@ -141,6 +141,19 @@ struct EntryDetailPanel: View {
                       : entry.hasManualTags ? "Replace the tags you picked with the on-device model's"
                       : "Re-tag this entry with the on-device model")
             }
+            if let onUpdate {
+                Button {
+                    var updated = entry
+                    updated.isFavourite.toggle()
+                    onUpdate(updated)
+                } label: {
+                    FavouriteStar(isFilled: entry.isFavourite)
+                        .font(.system(size: 14))
+                }
+                .buttonStyle(.plain)
+                .help(entry.isFavourite ? "Remove from favourites" : "Mark as a favourite day")
+                .accessibilityLabel(entry.isFavourite ? "Remove from favourites" : "Mark as a favourite day")
+            }
             if let onDelete {
                 Button(action: onDelete) {
                     Image(systemName: "trash")

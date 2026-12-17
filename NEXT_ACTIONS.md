@@ -3,7 +3,8 @@
 ## For Mat
 
 - **Restart the diary chat's Swing connection** to pick up the new MCP server (one entry per day, checked
-  timestamps, tags, period tools).
+  timestamps, tags, period tools, and since 1.4.3 favourites: `favourite_entries`, and `favourite` on save and
+  update).
 
 ## To confirm
 

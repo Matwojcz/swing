@@ -396,7 +396,8 @@ struct MoodDiagramView: View {
                     label: MoodState.label(mood: point.mood, flavour: point.flavour, lens: lens,
                                            cycle: cycle.position(of: point.date)),
                     tags: isWeek ? [] : tags(on: point.date),
-                    record: isWeek ? nil : DayRecord.find(for: point.date, entries: entries, calendar: calendar)
+                    record: isWeek ? nil : DayRecord.find(for: point.date, entries: entries, calendar: calendar),
+                    isFavourite: !isWeek && entries.contains { $0.isFavourite && $0.day(in: calendar) == point.date }
                 )
                 .frame(width: Self.hoverCardWidth)
                 .fixedSize(horizontal: false, vertical: true)

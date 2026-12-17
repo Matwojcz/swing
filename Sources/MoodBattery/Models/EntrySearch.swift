@@ -6,7 +6,8 @@ import Foundation
 /// Everything matches by whole words, ignoring case and accents: "low" never finds "slow", and "lift" never finds
 /// "lifted". A query is a list of terms that must all match, and the two kinds never mix. Plain words find tags and
 /// band names of the current lens only (a two-word name such as "very low" is read as one unit), so low means a low
-/// day and never "a low hum" in a note. Words in quote marks find the title and note only, as a phrase.
+/// day and never "a low hum" in a note; "favourite" finds the favourite days. Words in quote marks find the title and
+/// note only, as a phrase.
 enum EntrySearch {
     /// One search term: its folded words, in order, and whether they were in quote marks.
     struct Term: Equatable {
@@ -46,8 +47,8 @@ enum EntrySearch {
         return terms
     }
 
-    /// Whether every term matches the entry: a quoted term in its title or note, a plain one as one of its tags or one
-    /// of `names`, the day's names in the current lens (`MoodState.searchNames`).
+    /// Whether every term matches the entry: a quoted term in its title or note, a plain one as one of its tags, one
+    /// of `names` (the day's names in the current lens, `MoodState.searchNames`) or the favourite word.
     static func matches(_ entry: MoodEntry, terms: [Term], names: [String]) -> Bool {
         guard !terms.isEmpty else { return false }
         // The text is only split into words when a quoted term will look at it.
@@ -58,7 +59,13 @@ enum EntrySearch {
         return terms.allSatisfy { term in
             term.isQuoted ? contains(title, term.words) || contains(note, term.words)
                           : nameTerms.contains(term.words) || entry.moodTags.contains { isTag($0, term) }
+                            || (entry.isFavourite && isFavouriteWord(term))
         }
+    }
+
+    /// Whether the term is the plain word that finds favourite days: "favourite" or "favourites".
+    static func isFavouriteWord(_ term: Term) -> Bool {
+        !term.isQuoted && (term.words == ["favourite"] || term.words == ["favourites"])
     }
 
     /// Whether the term is exactly this tag.

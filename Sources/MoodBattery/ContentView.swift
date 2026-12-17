@@ -27,6 +27,8 @@ struct ContentView: View {
     @State private var diagramScrollDate: Date?
     @State private var searchText = ""
     @State private var searchMatches: [MoodEntry] = []
+    /// The star by the search field: show only favourite days, on its own or within a search.
+    @State private var showFavouritesOnly = false
     let tagging: TaggingController
     @State private var showAutoTagAllConfirmation = false
     @State private var cycle = CycleCalendar.empty
@@ -53,8 +55,14 @@ struct ContentView: View {
 
     private var searchTerms: [EntrySearch.Term] { EntrySearch.terms(in: searchText, lens: lens) }
     private var isSearching: Bool { !searchTerms.isEmpty }
-    /// The entries the list and keyboard navigation work on: the search matches while searching, otherwise everything.
-    private var visibleEntries: [MoodEntry] { isSearching ? searchMatches : entries }
+    /// True while the list shows only some entries: a search, the favourites star, or both.
+    private var isFiltering: Bool { isSearching || showFavouritesOnly }
+    /// The entries the list and keyboard navigation work on: the search matches while searching, otherwise everything,
+    /// narrowed to favourite days while the star by the search field is on.
+    private var visibleEntries: [MoodEntry] {
+        let shown = isSearching ? searchMatches : entries
+        return showFavouritesOnly ? shown.filter(\.isFavourite) : shown
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -96,7 +104,7 @@ struct ContentView: View {
                             }
                         }
                     }, scrollToDate: diagramScrollDate, highlightedEntry: selectedEntry,
-                    searchMatches: isSearching ? searchMatches : nil)
+                    searchMatches: isFiltering ? visibleEntries : nil)
                     .padding(.horizontal, 16)
                 }
                 .frame(maxWidth: Self.maxMainColumnWidth)
@@ -145,8 +153,8 @@ struct ContentView: View {
             }
 
             VStack(spacing: 8) {
-            if isSearching {
-                Text(searchMatches.count == 1 ? "1 matching entry" : "\(searchMatches.count) matching entries")
+            if isFiltering {
+                Text(filterCountText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -230,12 +238,12 @@ struct ContentView: View {
             // The app can stay open for days: take the day's backup when it's next used.
             DatabaseManager.shared.backUpIfDue()
         }
-        .searchable(text: $searchText, prompt: "Tags and moods, or \"words\" in notes")
+        .searchable(text: $searchText, prompt: "Tags, moods, favourite, or \"words\" in notes")
         .onChange(of: searchText) { runSearch() }
         .onChange(of: lens) { runSearch() }
         .onSubmit(of: .search) {
             // Return in the search field jumps to the newest match.
-            guard let first = searchMatches.first else { return }
+            guard let first = visibleEntries.first else { return }
             withAnimation(.easeInOut(duration: 0.25)) {
                 selectedEntry = first
                 scrollToEntry = first
@@ -277,6 +285,15 @@ struct ContentView: View {
                 } label: {
                     Label("Data", systemImage: "ellipsis.circle")
                 }
+            }
+            // Last, so it sits beside the search field it narrows.
+            ToolbarItem {
+                Toggle(isOn: $showFavouritesOnly) {
+                    Label("Favourites", systemImage: showFavouritesOnly ? "star.fill" : "star")
+                }
+                .toggleStyle(.button)
+                .foregroundStyle(showFavouritesOnly ? FavouriteStar.color : Color.secondary)
+                .help(showFavouritesOnly ? "Show every day" : "Show only favourite days")
             }
         }
         .fileImporter(
@@ -453,8 +470,15 @@ struct ContentView: View {
 
     /// What the empty list says. A search without quote marks only looks at tags and moods, so it points to them.
     private var emptyListMessage: String {
-        guard isSearching else { return "No entries yet" }
-        return searchTerms.contains(where: \.isQuoted) ? "No matches" : "No matching tags or moods. Use \"quotes\" to search your notes."
+        if !isSearching { return showFavouritesOnly && !entries.isEmpty ? "No favourite days yet" : "No entries yet" }
+        return searchTerms.contains(where: \.isQuoted) ? "No matches" : "No matching tags, moods or favourites. Use \"quotes\" to search your notes."
+    }
+
+    /// The count above the list while it's filtered.
+    private var filterCountText: String {
+        let count = visibleEntries.count
+        if !isSearching { return count == 1 ? "1 favourite day" : "\(count) favourite days" }
+        return count == 1 ? "1 matching entry" : "\(count) matching entries"
     }
 
     /// Filters the entries for the current search text (clearing the matches when not searching): tags and the day's

@@ -44,6 +44,7 @@ mcp = FastMCP(
         "from context and save an entry. Ask to confirm before saving if uncertain. "
         "Each day holds one entry: to change a day that already has one, update it. "
         "Tags are feelings from a fixed list, picked by an on-device model or by hand in the app. "
+        "A favourite is a day the user starred as worth remembering; favourite_entries lists them. "
         "For a summary of a period, take the numbers from range_summary (never count them yourself) "
         "and the text from entries_in_range."
     ),
@@ -63,6 +64,14 @@ def get_db() -> sqlite3.Connection:
             "The Swing database is from an older version of the app — open the Swing app once to migrate it."
         )
     return conn
+
+
+def has_favourites(db: sqlite3.Connection) -> bool:
+    """Whether the database has the favourite column, which the app adds when it first opens it."""
+    return any(r["name"] == "isFavourite" for r in db.execute("PRAGMA table_info(moodEntry)"))
+
+
+NO_FAVOURITES = "Error: this Swing database has no favourites yet — open the latest Swing once to add them."
 
 
 def parse_timestamp(timestamp: str | None) -> tuple[str, str]:
@@ -99,6 +108,7 @@ def row_to_dict(row: sqlite3.Row) -> dict:
         "localDate": row["localDate"],
         "tags": entry_tags(row),
         "tagSource": tag_source(row),
+        "favourite": bool(row["isFavourite"]) if "isFavourite" in row.keys() else False,
     }
 
 
@@ -129,7 +139,8 @@ def tags_line(entry: dict) -> str | None:
 
 def format_entry(entry: dict, full_note: bool = False) -> str:
     """Formats a mood entry dict into a multi-line string for display, truncating long notes unless `full_note`."""
-    parts = [f"[{entry['id']}] {entry['localDate'] or '?'} · {entry['timestamp']}"]
+    parts = [f"[{entry['id']}] {entry['localDate'] or '?'} · {entry['timestamp']}"
+             + (" · favourite" if entry["favourite"] else "")]
     parts.append(f"  Mood: {entry['mood']:.1f}, Flavour: {entry['flavour']:.2f}")
     if tags_line(entry):
         parts.append(f"  {tags_line(entry)}")
@@ -150,6 +161,7 @@ def save_mood_entry(
     title: str | None = None,
     note: str | None = None,
     timestamp: str | None = None,
+    favourite: bool = False,
 ) -> str:
     """Save a new mood entry.
 
@@ -160,6 +172,7 @@ def save_mood_entry(
         note: Longer diary text
         timestamp: ISO 8601 timestamp, local time unless it carries an offset; defaults to now. The entry's
             day is the date as written (e.g. 2026-10-25T23:00:00 is 25 Oct); with no timestamp it is today.
+        favourite: Mark the day as a favourite, one worth remembering (only when the user asks)
 
     A day holds one entry: saving to a day that already has one is refused, use update_mood_entry instead.
     """
@@ -173,6 +186,9 @@ def save_mood_entry(
         return f"Error: timestamp must be ISO 8601 (e.g. 2026-10-25T21:00:00), got '{timestamp}'"
 
     db = get_db()
+    if favourite and not has_favourites(db):
+        db.close()
+        return NO_FAVOURITES
     existing = db.execute("SELECT id FROM moodEntry WHERE localDate = ? ORDER BY id", (day,)).fetchone()
     if existing:
         db.close()
@@ -180,14 +196,18 @@ def save_mood_entry(
             f"Error: {day} already has an entry (#{existing['id']}). "
             "Each day holds one entry — change it with update_mood_entry."
         )
+    columns = {"mood": mood, "flavour": flavour, "title": title, "note": note, "timestamp": ts, "localDate": day}
+    if favourite:
+        columns["isFavourite"] = 1
     cursor = db.execute(
-        "INSERT INTO moodEntry (mood, flavour, title, note, timestamp, localDate) VALUES (?, ?, ?, ?, ?, ?)",
-        (mood, flavour, title, note, ts, day),
+        f"INSERT INTO moodEntry ({', '.join(columns)}) VALUES ({', '.join('?' for _ in columns)})",
+        list(columns.values()),
     )
     db.commit()
     entry_id = cursor.lastrowid
     db.close()
-    return f"Saved entry #{entry_id} — mood {mood:.1f}, flavour {flavour:.2f}, title: {title or '(none)'}"
+    return (f"Saved entry #{entry_id} — mood {mood:.1f}, flavour {flavour:.2f}, title: {title or '(none)'}"
+            + (", favourite" if favourite else ""))
 
 
 @mcp.tool()
@@ -198,6 +218,7 @@ def update_mood_entry(
     title: str | None = None,
     note: str | None = None,
     timestamp: str | None = None,
+    favourite: bool | None = None,
 ) -> str:
     """Update an existing mood entry. Only provided fields are changed.
 
@@ -208,6 +229,7 @@ def update_mood_entry(
         title: New title
         note: New note text
         timestamp: New ISO 8601 timestamp (also moves the entry to the date as written, if that day is free)
+        favourite: True to mark the day as a favourite, False to unmark it (only when the user asks)
 
     Changing the title or note marks model-made tags as out of date, as the app does; tags picked by hand stay.
     """
@@ -232,6 +254,11 @@ def update_mood_entry(
         updates["title"] = title
     if note is not None:
         updates["note"] = note
+    if favourite is not None:
+        if not has_favourites(db):
+            db.close()
+            return NO_FAVOURITES
+        updates["isFavourite"] = 1 if favourite else 0
     text_changed = any(k in updates and updates[k] != row[k] for k in ("title", "note"))
     if text_changed and row["tagModelVersion"] != MANUAL_TAG_VERSION:
         updates["tagModelVersion"] = None
@@ -365,6 +392,27 @@ def search_entries(query: str, limit: int = 20) -> str:
         return f"No entries matching '{query}'."
     entries = [format_entry(row_to_dict(r)) for r in matches]
     return f"{len(matches)} entries matching '{query}':\n\n" + "\n\n".join(entries)
+
+
+@mcp.tool()
+def favourite_entries(limit: int = 50) -> str:
+    """List the favourite days, newest first: the days the user starred in the app as worth remembering.
+
+    Args:
+        limit: Max results (default 50)
+    """
+    db = get_db()
+    if not has_favourites(db):
+        db.close()
+        return NO_FAVOURITES
+    rows = db.execute(
+        "SELECT * FROM moodEntry WHERE isFavourite = 1 ORDER BY timestamp DESC LIMIT ?", (limit,)
+    ).fetchall()
+    db.close()
+    if not rows:
+        return "No favourite days yet."
+    entries = [format_entry(row_to_dict(r)) for r in rows]
+    return f"{len(rows)} favourite {'day' if len(rows) == 1 else 'days'}:\n\n" + "\n\n".join(entries)
 
 
 @mcp.tool()

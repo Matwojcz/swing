@@ -25,7 +25,7 @@ enum ExportFileImporter {
 
     // MARK: - CSV
 
-    /// Reads an export CSV (`id,mood,flavour,title,note,timestamp,localDate,tags,tagModelVersion`). Columns are found by
+    /// Reads an export CSV (`id,mood,flavour,title,note,timestamp,localDate,tags,tagModelVersion,isFavourite`). Columns are found by
     /// name, so their order doesn't matter and older exports without the last columns still read; `id` is ignored,
     /// since the entries get new ones. Tags are `;`-separated.
     static func entries(fromCSV text: String) throws -> Result {
@@ -46,10 +46,12 @@ enum ExportFileImporter {
             }
             let tags = (value("tags") ?? "").split(separator: ";").map(String.init).filter { !$0.isEmpty }
             let version = value("tagmodelversion").flatMap { $0.isEmpty ? nil : $0 }
+            let favourite = ["true", "1"].contains(value("isfavourite")?.trimmingCharacters(in: .whitespaces).lowercased())
             if let entry = makeEntry(mood: value("mood").flatMap(Double.init), flavour: value("flavour").flatMap(Double.init),
                                      title: value("title"), note: value("note"),
                                      timestamp: value("timestamp").flatMap(parseDate),
-                                     localDate: value("localdate"), tags: tags, tagModelVersion: version) {
+                                     localDate: value("localdate"), tags: tags, tagModelVersion: version,
+                                     isFavourite: favourite) {
                 result.entries.append(entry)
             } else {
                 result.skipped += 1
@@ -108,6 +110,7 @@ enum ExportFileImporter {
         let localDate: String?
         let tags: [String]?
         let tagModelVersion: String?
+        let isFavourite: Bool?
     }
 
     /// Reads an export JSON: a list of entries. Tags keep where they came from (`tagModelVersion`), so tags picked by
@@ -118,7 +121,8 @@ enum ExportFileImporter {
         for row in rows {
             if let entry = makeEntry(mood: row.mood, flavour: row.flavour, title: row.title, note: row.note,
                                      timestamp: row.timestamp.flatMap(parseDate), localDate: row.localDate,
-                                     tags: row.tags ?? [], tagModelVersion: row.tagModelVersion) {
+                                     tags: row.tags ?? [], tagModelVersion: row.tagModelVersion,
+                                     isFavourite: row.isFavourite ?? false) {
                 result.entries.append(entry)
             } else {
                 result.skipped += 1
@@ -132,7 +136,8 @@ enum ExportFileImporter {
     /// Builds an entry, or nil when a required value is missing or out of range. A missing or malformed day is taken
     /// from the timestamp in the current time zone; tags outside the vocabulary are dropped.
     private static func makeEntry(mood: Double?, flavour: Double?, title: String?, note: String?, timestamp: Date?,
-                                  localDate: String?, tags: [String], tagModelVersion: String?) -> MoodEntry? {
+                                  localDate: String?, tags: [String], tagModelVersion: String?,
+                                  isFavourite: Bool) -> MoodEntry? {
         guard let mood, MoodScale.range.contains(mood),
               let flavour, (0...1).contains(flavour),
               let timestamp else { return nil }
@@ -142,7 +147,7 @@ enum ExportFileImporter {
                          title: title?.isEmpty == false ? title : nil,
                          note: note?.isEmpty == false ? note : nil,
                          timestamp: timestamp, localDate: day, tags: known,
-                         tagModelVersion: known.isEmpty ? nil : tagModelVersion)
+                         tagModelVersion: known.isEmpty ? nil : tagModelVersion, isFavourite: isFavourite)
     }
 
     private static func isLocalDate(_ value: String) -> Bool {

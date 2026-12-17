@@ -82,13 +82,14 @@ out of the core: `NSFont` measuring in `MoodTagChips`, keyboard handlers, hover 
 
 Three tabs, phone-sized:
 
-- **Log:** the gauge (dragging works with a finger), flavour slider, title, note, Log entry. The lens turret
+- **Log:** the gauge (dragging works with a finger), flavour slider, title, note, Log entry with its favourite star. The lens turret
   stays beside the mood word.
-- **History:** the list with search (tags and mood bands included), tag chips. Tap opens the entry.
+- **History:** the list with search (tags, mood bands and favourite included) and the favourites-only star, tag
+  chips. Tap opens the entry.
 - **Diagram:** week / month / year.
 
 The entry opens as a sheet with an Edit button (no double-click on a phone): mood, flavour, title, note,
-tags (same editor, up to four), period start in the PMDD lens, delete.
+tags (same editor, up to four), the favourite star, period start in the PMDD lens, delete.
 
 ## 5. Tagging on the phone
 

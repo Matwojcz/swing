@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwingCore
 
 /// Owns the on-device tagger and runs it for one entry or a whole-history pass, publishing progress
 /// for the UI. The model loads on first use, off the main thread, so the app launches without it.

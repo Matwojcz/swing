@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 struct HistoryEntryRow: View {
     let entry: MoodEntry

@@ -4,21 +4,30 @@ import Foundation
 ///
 /// Pure domain logic — no dependencies on views or the persistence layer. Both aggregation
 /// functions accept the calendar to use, so tests can pin a deterministic time zone.
-enum MoodDataAggregator {
+public enum MoodDataAggregator {
     /// One aggregated data point ready for plotting: a mood/flavour pair anchored at a day index and calendar date.
-    struct DataPoint {
-        var dayIndex: Int
-        var mood: Double
-        var flavour: Double
-        var date: Date
+    public struct DataPoint {
+        public var dayIndex: Int
+        public var mood: Double
+        public var flavour: Double
+        public var date: Date
         /// For a weekly point, its lowest and highest day (each day's own average); nil for a daily point.
-        var low: Double? = nil
-        var high: Double? = nil
+        public var low: Double? = nil
+        public var high: Double? = nil
+
+        public init(dayIndex: Int, mood: Double, flavour: Double, date: Date, low: Double? = nil, high: Double? = nil) {
+            self.dayIndex = dayIndex
+            self.mood = mood
+            self.flavour = flavour
+            self.date = date
+            self.low = low
+            self.high = high
+        }
     }
 
     /// Computes one averaged data point per day in `days`, skipping days with no entries.
     /// The returned `dayIndex` matches the position in the `days` array.
-    static func dailyAverages(entries: [MoodEntry], days: [Date], calendar: Calendar = .current) -> [DataPoint] {
+    public static func dailyAverages(entries: [MoodEntry], days: [Date], calendar: Calendar = .current) -> [DataPoint] {
         let grouped = groupByDay(entries: entries, calendar: calendar)
         return days.enumerated().compactMap { index, day in
             let key = calendar.startOfDay(for: day)
@@ -35,7 +44,7 @@ enum MoodDataAggregator {
 
     /// Aggregates entries into fixed 7-day chunks across `days`, placing each averaged point at the chunk's midpoint index,
     /// with the chunk's lowest and highest day. Used by the year-scale diagram.
-    static func weeklyAverages(entries: [MoodEntry], days: [Date], calendar: Calendar = .current) -> [DataPoint] {
+    public static func weeklyAverages(entries: [MoodEntry], days: [Date], calendar: Calendar = .current) -> [DataPoint] {
         let grouped = groupByDay(entries: entries, calendar: calendar)
         var points: [DataPoint] = []
         let chunkSize = 7

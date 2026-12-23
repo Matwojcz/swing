@@ -2,27 +2,33 @@ import Foundation
 
 /// Whether a day stands out against the days before it: its lowest or highest mood for at least two weeks.
 /// Shown when hovering a dot ("Lowest since 26 Oct"). Descriptive only.
-enum DayRecord {
-    enum Kind: Equatable {
+public enum DayRecord {
+    public enum Kind: Equatable {
         case lowest, highest
     }
 
-    struct Result: Equatable {
-        let kind: Kind
+    public struct Result: Equatable {
+        public let kind: Kind
         /// The last earlier day that was lower (or higher); nil when none was, so nothing lower (or higher) has been
         /// logged at all.
-        let since: Date?
+        public let since: Date?
         /// The latest day since then that was exactly as low (or high), if any: the card then reads "As low as <day>".
-        let tiedWith: Date?
+        public let tiedWith: Date?
+
+        public init(kind: Kind, since: Date?, tiedWith: Date?) {
+            self.kind = kind
+            self.since = since
+            self.tiedWith = tiedWith
+        }
     }
 
     /// A day counts as standing out only when nothing lower (or higher) was logged for at least this many days.
-    static let minimumDays = 14
+    public static let minimumDays = 14
 
     /// The record for `day`, nil for an ordinary day or a day without an entry. Days with several entries use their
     /// average, as the diagram does, compared at one decimal so equal-looking days tie. When a day is both (a flat
     /// stretch), the longer run wins.
-    static func find(for day: Date, entries: [MoodEntry], calendar: Calendar = .current) -> Result? {
+    public static func find(for day: Date, entries: [MoodEntry], calendar: Calendar = .current) -> Result? {
         let target = calendar.startOfDay(for: day)
         let tenths = Dictionary(grouping: entries) { $0.day(in: calendar) }
             .mapValues { group in Int((group.reduce(0) { $0 + $1.mood } / Double(group.count) * 10).rounded()) }

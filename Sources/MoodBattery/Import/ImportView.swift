@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 struct EditableImportEntry: Identifiable {
     let id = UUID()

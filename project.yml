@@ -4,9 +4,8 @@ options:
   deploymentTarget:
     macOS: "14.0"
 packages:
-  GRDB:
-    url: https://github.com/groue/GRDB.swift.git
-    from: 7.0.0
+  SwingCore:
+    path: SwingCore
   LLM:
     url: https://github.com/eastriverlee/LLM.swift
     from: 3.0.3
@@ -17,8 +16,8 @@ targets:
     sources:
       - path: Sources/MoodBattery
     dependencies:
-      - package: GRDB
-        product: GRDB
+      - package: SwingCore
+        product: SwingCore
       - package: LLM
         product: LLM
     settings:

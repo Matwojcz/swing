@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 /// The small card shown when hovering a dot on the diagram: the day's mood and tags, a line when the day stands
 /// out ("Lowest since 26 Oct", or "As low as 24 Aug" when an earlier day matched it), and whether it's a favourite. On the year scale a dot is a week: its average and its lowest and highest day.

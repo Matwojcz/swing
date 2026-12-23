@@ -11,19 +11,19 @@ import Foundation
 ///
 /// Pure domain logic — no dependencies on views. Callers supply the calendar so tests can pin
 /// a deterministic time zone.
-enum EpisodeDetector {
+public enum EpisodeDetector {
     /// The kind of mood episode detected.
-    enum EpisodeType {
+    public enum EpisodeType {
         case depressive, elevated
     }
 
     /// A contiguous span of days flagged as a single mood episode, with the average mood and flavour across its logged days.
-    struct Episode {
-        var startDate: Date
-        var endDate: Date
-        var type: EpisodeType
-        var averageMood: Double
-        var averageFlavour: Double
+    public struct Episode {
+        public var startDate: Date
+        public var endDate: Date
+        public var type: EpisodeType
+        public var averageMood: Double
+        public var averageFlavour: Double
     }
 
     /// A single day's averaged mood and flavour, or nil if no entries fell on that day.
@@ -43,7 +43,7 @@ enum EpisodeDetector {
     }
 
     /// Runs global episode detection across all entries and returns the depressive and elevated episodes, ordered by start date.
-    static func detect(entries: [MoodEntry], calendar: Calendar = .current) -> [Episode] {
+    public static func detect(entries: [MoodEntry], calendar: Calendar = .current) -> [Episode] {
         let sortedDates = entries.map { $0.day(in: calendar) }
         guard let earliest = sortedDates.min(), let latest = sortedDates.max() else { return [] }
 
@@ -73,7 +73,7 @@ enum EpisodeDetector {
     /// `episodeElevatedFormingDays` (or `episodeDepressiveFormingDays`) under the same rules, counting the days since the
     /// last logged one as gaps. Nil when nothing is forming, including when the open run is already a full episode,
     /// which `detect` returns. Only one run can be open at a time: a day past one threshold breaks the other kind.
-    static func forming(entries: [MoodEntry], today: Date = Date(), calendar: Calendar = .current) -> Episode? {
+    public static func forming(entries: [MoodEntry], today: Date = Date(), calendar: Calendar = .current) -> Episode? {
         guard let earliest = entries.map({ $0.day(in: calendar) }).min() else { return nil }
         let end = calendar.startOfDay(for: today)
         guard earliest <= end else { return nil }

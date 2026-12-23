@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension EnvironmentValues {
+public extension EnvironmentValues {
     /// The logged period starts, for the PMDD lens's labels and period toggles.
-    @Entry var cycleCalendar = CycleCalendar.empty
+    @Entry public var cycleCalendar = CycleCalendar.empty
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 extension VerticalAlignment {
     private enum GaugeBaselineTop: AlignmentID {

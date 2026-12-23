@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import SwingCore
 
 struct ContentView: View {
     @State private var entries: [MoodEntry] = []

@@ -6,7 +6,7 @@ import Foundation
 /// (`depressed`, `euphoric`, `manic`, …) are intentionally NOT here — they belong to the
 /// opt-in Bipolar lens, a later phase. The model may only ever return members of this set.
 /// See `docs/AI_TAGGING_PLAN.md`.
-enum MoodTag: String, CaseIterable, Codable, Identifiable, Hashable {
+public enum MoodTag: String, CaseIterable, Codable, Identifiable, Hashable {
     // low valence · low arousal
     case low, flat, numb, tired, foggy, lonely
     // low valence · high arousal
@@ -18,10 +18,10 @@ enum MoodTag: String, CaseIterable, Codable, Identifiable, Hashable {
     // neutral
     case okay
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
     /// The vocabulary in its valence × arousal groups, in declaration order, for pickers.
-    static let groups: [[MoodTag]] = [
+    public static let groups: [[MoodTag]] = [
         [.low, .flat, .numb, .tired, .foggy, .lonely],
         [.anxious, .restless, .overwhelmed, .irritable, .frustrated, .angry],
         [.calm, .content, .rested],
@@ -30,13 +30,13 @@ enum MoodTag: String, CaseIterable, Codable, Identifiable, Hashable {
     ]
 
     /// The full allowed vocabulary as a comma-separated list, for the model prompt.
-    static var promptList: String {
+    public static var promptList: String {
         allCases.map(\.rawValue).joined(separator: ", ")
     }
 
     /// Off-list words folded into the nearest tag. The grammar-constrained model can't emit these, so this
     /// only matters for an unconstrained classifier; avoids filler words ("good", "fine", "down", "normal").
-    static let synonyms: [String: MoodTag] = [
+    public static let synonyms: [String: MoodTag] = [
         "tearful": .low, "teary": .low, "sad": .low, "upset": .low, "crying": .low, "gloomy": .low,
         "miserable": .low, "hopeless": .low, "depressed": .low, "useless": .low, "worthless": .low,
         "empty": .flat, "apathetic": .flat, "unmotivated": .flat, "detached": .flat,
@@ -61,7 +61,7 @@ enum MoodTag: String, CaseIterable, Codable, Identifiable, Hashable {
 
     /// Case-insensitive lookup from a single raw word the model emitted: an exact tag, else a known
     /// synonym, else nil.
-    static func from(_ word: String) -> MoodTag? {
+    public static func from(_ word: String) -> MoodTag? {
         let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return MoodTag(rawValue: trimmed) ?? synonyms[trimmed]
     }

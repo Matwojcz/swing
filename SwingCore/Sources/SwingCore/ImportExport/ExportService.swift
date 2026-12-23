@@ -2,9 +2,9 @@ import Foundation
 
 /// Serialises mood entries to CSV or JSON. Pure formatting — no file I/O and no UI, so the caller
 /// (ContentView, tests, or future automation) picks how the bytes leave the process.
-enum ExportService {
+public enum ExportService {
     /// Builds a CSV representation with a header row and ISO-8601 timestamps. `ExportFileImporter` reads it back.
-    static func csv(from entries: [MoodEntry]) -> String {
+    public static func csv(from entries: [MoodEntry]) -> String {
         let header = "id,mood,flavour,title,note,timestamp,localDate,tags,tagModelVersion,isFavourite"
         let rows = entries.map { e in
             let fields: [String] = [
@@ -25,7 +25,7 @@ enum ExportService {
     }
 
     /// Encodes entries as pretty-printed JSON with ISO-8601 dates and sorted keys for stable diffs.
-    static func json(from entries: [MoodEntry]) throws -> String {
+    public static func json(from entries: [MoodEntry]) throws -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601

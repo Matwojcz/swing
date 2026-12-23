@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 struct EntryDetailPanel: View {
     let entry: MoodEntry

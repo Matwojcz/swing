@@ -5,42 +5,42 @@ import Foundation
 /// PMDD symptoms cluster in the week before a period and ease within a few days of it starting, so the
 /// premenstrual window is counted back from the next start: the logged one when there is one, otherwise
 /// a prediction from the typical cycle length (the second half of the cycle varies far less than the first).
-struct CycleCalendar: Equatable {
-    enum Phase: String {
+public struct CycleCalendar: Equatable {
+    public enum Phase: String {
         case period, follicular, luteal, premenstrual
     }
 
-    struct Position: Equatable {
+    public struct Position: Equatable {
         /// 1 on the day a period starts.
-        let day: Int
-        let phase: Phase
+        public let day: Int
+        public let phase: Phase
     }
 
     /// Logged start days as start-of-day dates, oldest first.
-    let starts: [Date]
+    public let starts: [Date]
 
-    static let empty = CycleCalendar(starts: [])
+    public static let empty = CycleCalendar(starts: [])
 
     /// Days counted as the period itself.
-    static let periodDays = 5
+    public static let periodDays = 5
     /// The premenstrual window: this many days before the next start.
-    static let premenstrualDays = 7
+    public static let premenstrualDays = 7
     /// Ovulation falls roughly this many days before the next start; the luteal phase runs from there.
-    static let lutealDays = 14
+    public static let lutealDays = 14
     /// Used until two starts give a real cycle length.
-    static let defaultLength = 28
+    public static let defaultLength = 28
     /// Gaps outside this range are treated as missed logs, not cycles.
-    static let plausibleLengths = 21...45
+    public static let plausibleLengths = 21...45
 
     private let calendar: Calendar
 
-    init(starts: [Date], calendar: Calendar = .current) {
+    public init(starts: [Date], calendar: Calendar = .current) {
         self.calendar = calendar
         self.starts = starts.map { calendar.startOfDay(for: $0) }.sorted()
     }
 
     /// Builds the calendar from `yyyy-MM-dd` day strings.
-    init(localDates: [String], calendar: Calendar = .current) {
+    public init(localDates: [String], calendar: Calendar = .current) {
         let dates = localDates.compactMap { string -> Date? in
             let parts = string.split(separator: "-").compactMap { Int($0) }
             guard parts.count == 3 else { return nil }
@@ -49,14 +49,14 @@ struct CycleCalendar: Equatable {
         self.init(starts: dates, calendar: calendar)
     }
 
-    static func == (lhs: CycleCalendar, rhs: CycleCalendar) -> Bool { lhs.starts == rhs.starts }
+    public static func == (lhs: CycleCalendar, rhs: CycleCalendar) -> Bool { lhs.starts == rhs.starts }
 
-    func isStart(_ date: Date) -> Bool {
+    public func isStart(_ date: Date) -> Bool {
         starts.contains(calendar.startOfDay(for: date))
     }
 
     /// The median gap between consecutive starts, ignoring implausible gaps; the default without any.
-    var typicalLength: Int {
+    public var typicalLength: Int {
         let gaps = zip(starts, starts.dropFirst())
             .map { days(from: $0, to: $1) }
             .filter { Self.plausibleLengths.contains($0) }
@@ -66,7 +66,7 @@ struct CycleCalendar: Equatable {
 
     /// The day's place in its cycle, or nil before the first logged start or when the last start is too long ago
     /// to say (a period probably went unlogged).
-    func position(of date: Date) -> Position? {
+    public func position(of date: Date) -> Position? {
         let day = calendar.startOfDay(for: date)
         guard let start = starts.last(where: { $0 <= day }) else { return nil }
         let cycleDay = days(from: start, to: day) + 1

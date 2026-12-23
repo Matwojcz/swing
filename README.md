@@ -280,20 +280,24 @@ timestamp the next time the app reads them.
 ## Project structure
 
 ```
-Sources/MoodBattery/
+Sources/MoodBattery/         The Mac app: views, and the on-device tagger
   ContentView.swift          Main layout (editor + diagram | history)
   MoodBatteryApp.swift       App entry point (frees the model before quitting)
-  AI/                        Tag set, prompt, llama.cpp classifier, tagging controller
-  Lens/                      Lens choice, lens turret, cycle environment
-  Entry/                     Gauge editor, text fields
-  Tank/                      Gauge view, spark effects, mood colors
+  AI/                        llama.cpp classifier, tagging controller, progress card
+  Lens/                      Lens turret
+  Entry/                     Gauge editor, text fields, favourite star
+  Tank/                      Gauge view, spark effects
   History/                   Entry list, detail panel
   Weekly/                    Mood diagram (week/month/year), hover card
-  Persistence/               SQLite store, database manager
-  Import/                    Markdown diary and CSV/JSON export importers
-  Export/                    CSV and JSON export
-  Models/                    MoodEntry, mood scale, episode detection,
+  Import/                    Import review sheet
+SwingCore/                   Swift package shared with the coming iPhone app
+  Sources/SwingCore/
+    Models/                  MoodEntry, mood scale, search, episode detection,
                              per-day/week aggregation, menstrual cycle calendar
+    Persistence/             SQLite database, migrations, backups, stores
+    Tagging/                 Tag set, prompt, classifier protocol
+    ImportExport/            Markdown diary and CSV/JSON import, CSV/JSON export
+    Mood/                    Band names, lenses, mood colours, search highlighting
 mcp-server/                  Python MCP server (reads/writes the same SQLite file)
 project.yml                  XcodeGen spec
 ```

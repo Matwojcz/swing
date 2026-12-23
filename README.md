@@ -1,6 +1,6 @@
 # Swing
 
-**v1.4.3**
+**v1.5**
 
 A personal, visual mood tracker for macOS. Not a clinical tool — a way to
 log and reflect on mood state over time. Labels use neutral everyday words
@@ -136,7 +136,7 @@ around it.
 ## Requirements
 
 - macOS 14.0 (Sonoma) or later
-- Xcode 15+ (to build from source)
+- Xcode 16+ (to build from source)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 - For AI tagging: the Gemma 4 E2B model file
   (`gemma-4-E2B-it-Q4_K_M.gguf`, about 3.1 GB, e.g. from
@@ -163,7 +163,7 @@ Build and run from Xcode (Cmd+R). On the first build Xcode asks you to trust
 the LLM.swift package's Swift macro; choose Trust & Enable. The app stores data
 in a local SQLite database — no account or network connection needed.
 
-Run `xcodegen generate` again after adding or removing source files. The
+Run `xcodegen generate` again after adding or removing files in `Sources/`. The
 project has no test target yet.
 
 ## Database

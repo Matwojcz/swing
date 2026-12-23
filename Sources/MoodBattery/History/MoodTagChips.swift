@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 extension MoodTag {
     /// Tint by the tag's quadrant on the valence × arousal grid, taken from the mood gauge palette.

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 /// The lens switch, drawn as a microscope's revolving nosepiece: one objective per lens around a disc.
 /// Clicking turns the disc forward until the next objective sits at the top, and that lens is selected.

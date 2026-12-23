@@ -6,6 +6,7 @@
 //
 import Foundation
 import LLM
+import SwingCore
 
 actor LlamaClassifier: EntryClassifier {
 	private let llm: LLM

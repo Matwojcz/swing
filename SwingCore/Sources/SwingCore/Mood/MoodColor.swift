@@ -3,7 +3,7 @@ import SwiftUI
 /// Ported from index.html's colorAt(): black at the depressive floor, through
 /// purple, up to blue at baseline; above baseline blends toward happy gold/orange
 /// or irritable red/magenta depending on flavour.
-enum MoodColor {
+public enum MoodColor {
     private typealias Stop = (value: Double, rgb: (Double, Double, Double))
 
     private static let lowStops: [Stop] = [
@@ -28,7 +28,7 @@ enum MoodColor {
     ///   - mood: 0...10, baseline at 5.
     ///   - flavour: 0...1, 0 = happy hype, 1 = irritable hype.
     /// Computes the mood-mapped colour by interpolating gradient stops, blending happy and irritable palettes above baseline.
-    static func color(mood: Double, flavour: Double) -> Color {
+    public static func color(mood: Double, flavour: Double) -> Color {
         let m = mood * 10
         let rgb: (Double, Double, Double)
         if m <= 50 {

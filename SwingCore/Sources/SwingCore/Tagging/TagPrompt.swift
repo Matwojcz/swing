@@ -3,18 +3,18 @@ import Foundation
 /// Builds the prompt sent to the local model and parses/validates its reply against the closed
 /// tag set. Pure string logic — no model dependency — so it is unit-testable on its own and shared
 /// by every `EntryClassifier` implementation (the real one and the stub).
-enum TagPrompt {
+public enum TagPrompt {
     /// Bump whenever the prompt, schema or merge rules change, so already-tagged entries count as stale.
-    static let version = "split-v2"
+    public static let version = "split-v2"
 
     /// Tags the model may pick for each part of the day (earlier / by the end).
-    static let maxTagsPerPart = 2
+    public static let maxTagsPerPart = 2
     /// Hard cap on tags per entry: a steady day collapses to 1-2, only a day whose mood shifts reaches 4.
-    static let maxTags = maxTagsPerPart * 2
+    public static let maxTags = maxTagsPerPart * 2
 
     /// Fixed system instruction describing the task and the allowed tags. Versioned in the repo;
     /// treat changes as a taxonomy/model version bump so entries get re-classified.
-    static var system: String {
+    public static var system: String {
         """
         You tag mood-diary entries. Describe in a few words how the writer felt earlier in the day and \
         pick 1-\(maxTagsPerPart) tags for it, then describe how they felt by the end of the day and pick \
@@ -55,7 +55,7 @@ enum TagPrompt {
 
     /// JSON schema the model's output is grammar-constrained to. Property order matters: each part's
     /// description is generated before its tags, so the tags are picked right after the model has named the feeling.
-    static var schema: String {
+    public static var schema: String {
         let names = MoodTag.allCases.map { "\"\($0.rawValue)\"" }.joined(separator: ",")
         let tagArray = """
         {"type":"array","items":{"type":"string","enum":[\(names)]},"minItems":1,"maxItems":\(maxTagsPerPart)}
@@ -68,7 +68,7 @@ enum TagPrompt {
     }
 
     /// Composes the user turn from an entry's title and note.
-    static func user(title: String?, note: String?) -> String {
+    public static func user(title: String?, note: String?) -> String {
         let parts = [title, note]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -77,13 +77,13 @@ enum TagPrompt {
     }
 
     /// The model's structured reply: a short description and tags for each part of the day.
-    struct DayReply: Decodable {
-        let earlier: String
-        let earlierTags: [String]
-        let later: String
-        let laterTags: [String]
+    public struct DayReply: Decodable {
+        public let earlier: String
+        public let earlierTags: [String]
+        public let later: String
+        public let laterTags: [String]
 
-        enum CodingKeys: String, CodingKey {
+        public enum CodingKeys: String, CodingKey {
             case earlier, later
             case earlierTags = "earlier_tags"
             case laterTags = "later_tags"
@@ -92,7 +92,7 @@ enum TagPrompt {
 
     /// Decodes the model's JSON reply and merges both parts of the day: earlier tags first, then the
     /// end-of-day tags, deduplicated, each validated against the closed set. `okay` only survives as the sole tag.
-    static func parse(_ raw: String) -> [MoodTag] {
+    public static func parse(_ raw: String) -> [MoodTag] {
         guard let data = raw.data(using: .utf8),
               let reply = try? JSONDecoder().decode(DayReply.self, from: data) else { return [] }
         var merged: [MoodTag] = []

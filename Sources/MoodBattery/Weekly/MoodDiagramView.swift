@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 enum DiagramScale: String, CaseIterable {
     case week, month, year

@@ -1,25 +1,25 @@
 import Foundation
 import GRDB
 
-final class DatabaseManager {
-    static let shared = try! DatabaseManager()
+public final class DatabaseManager {
+    public static let shared = try! DatabaseManager()
 
-    let dbQueue: DatabaseQueue
+    public let dbQueue: DatabaseQueue
     /// Where the daily backups go: `Backups` next to the app's own database, nil for a database at a given path.
-    let backupDirectory: URL?
+    public let backupDirectory: URL?
     /// The copy off this Mac, made on every launch: `iCloud Drive/Swing/database-backups`. Nil for a database at a
     /// given path. Only used while the folder exists, so switching iCloud Drive off just stops these copies.
-    let iCloudBackupDirectory: URL?
+    public let iCloudBackupDirectory: URL?
 
     /// Daily backups kept; older ones are deleted.
-    static let backupsToKeep = 14
+    public static let backupsToKeep = 14
     /// Launch copies kept in iCloud Drive; older ones are deleted.
-    static let iCloudBackupsToKeep = 30
+    public static let iCloudBackupsToKeep = 30
 
     /// Opens (or creates) the SQLite database at the given path, defaulting to the app's Application Support directory,
     /// backs up the app's own database once a day, and runs pending migrations (after the backup, so a migration that
     /// goes wrong has a copy from before it).
-    init(path: String? = nil) throws {
+    public init(path: String? = nil) throws {
         let dbPath: String
         if let path {
             dbPath = path
@@ -37,8 +37,13 @@ final class DatabaseManager {
             try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true)
             dbPath = directoryURL.appendingPathComponent("moodbattery.sqlite").path
             backupDirectory = directoryURL.appendingPathComponent("Backups", isDirectory: true)
+            #if os(macOS)
             iCloudBackupDirectory = fileManager.homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs/Swing/database-backups", isDirectory: true)
+            #else
+            // An iPhone app can't reach iCloud Drive by path, only a folder the user picks.
+            iCloudBackupDirectory = nil
+            #endif
         }
 
         dbQueue = try DatabaseQueue(path: dbPath)
@@ -51,7 +56,7 @@ final class DatabaseManager {
     /// the newest `iCloudBackupsToKeep`. Called once per launch. The copy is written next to the database first and
     /// moved in when complete, so iCloud never uploads a half-written file. Never stops the app: a failure is
     /// reported in the console.
-    func backUpToICloud(now: Date = Date()) {
+    public func backUpToICloud(now: Date = Date()) {
         guard let iCloudBackupDirectory, let backupDirectory else { return }
         let fileManager = FileManager.default
         var isDirectory: ObjCBool = false
@@ -102,7 +107,7 @@ final class DatabaseManager {
     /// newest `backupsToKeep`. Export leaves out period days and markers and can't be read back in, so these copies are
     /// the way back from a bad edit, a sync problem or a migration. Cheap when today's copy exists, so call it freely.
     /// A failed backup never stops the app: it's reported in the console and tried again next time.
-    func backUpIfDue(today: Date = Date()) {
+    public func backUpIfDue(today: Date = Date()) {
         guard let backupDirectory else { return }
         let fileManager = FileManager.default
         do {

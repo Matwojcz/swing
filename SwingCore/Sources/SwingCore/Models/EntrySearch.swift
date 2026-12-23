@@ -8,15 +8,15 @@ import Foundation
 /// band names of the current lens only (a two-word name such as "very low" is read as one unit), so low means a low
 /// day and never "a low hum" in a note; "favourite" finds the favourite days. Words in quote marks find the title and
 /// note only, as a phrase.
-enum EntrySearch {
+public enum EntrySearch {
     /// One search term: its folded words, in order, and whether they were in quote marks.
-    struct Term: Equatable {
-        let words: [String]
-        let isQuoted: Bool
+    public struct Term: Equatable {
+        public let words: [String]
+        public let isQuoted: Bool
     }
 
     /// The terms of a query in the given lens; an empty result means "not searching".
-    static func terms(in query: String, lens: Lens) -> [Term] {
+    public static func terms(in query: String, lens: Lens) -> [Term] {
         // Every second part sits inside quote marks. A quote still open is left out until it closes, so a word
         // part-way through typing doesn't flash up its own results.
         var parts = query.replacingOccurrences(of: "[“”]", with: "\"", options: .regularExpression)
@@ -49,7 +49,7 @@ enum EntrySearch {
 
     /// Whether every term matches the entry: a quoted term in its title or note, a plain one as one of its tags, one
     /// of `names` (the day's names in the current lens, `MoodState.searchNames`) or the favourite word.
-    static func matches(_ entry: MoodEntry, terms: [Term], names: [String]) -> Bool {
+    public static func matches(_ entry: MoodEntry, terms: [Term], names: [String]) -> Bool {
         guard !terms.isEmpty else { return false }
         // The text is only split into words when a quoted term will look at it.
         let searchesText = terms.contains(where: \.isQuoted)
@@ -64,29 +64,29 @@ enum EntrySearch {
     }
 
     /// Whether the term is the plain word that finds favourite days: "favourite" or "favourites".
-    static func isFavouriteWord(_ term: Term) -> Bool {
+    public static func isFavouriteWord(_ term: Term) -> Bool {
         !term.isQuoted && (term.words == ["favourite"] || term.words == ["favourites"])
     }
 
     /// Whether the term is exactly this tag.
-    static func isTag(_ tag: MoodTag, _ term: Term) -> Bool {
+    public static func isTag(_ tag: MoodTag, _ term: Term) -> Bool {
         !term.isQuoted && term.words == [tag.rawValue]
     }
 
     /// The terms that match one of `names` exactly, for highlighting the day's label: a flavour or cycle word in the
     /// label isn't searched, so it isn't highlighted either.
-    static func nameTerms(_ terms: [Term], names: [String]) -> [Term] {
+    public static func nameTerms(_ terms: [Term], names: [String]) -> [Term] {
         let nameTerms = names.map { tokens(in: $0).map(\.word) }
         return terms.filter { !$0.isQuoted && nameTerms.contains($0.words) }
     }
 
     /// The terms that search the title and note, for highlighting there.
-    static func textTerms(_ terms: [Term]) -> [Term] {
+    public static func textTerms(_ terms: [Term]) -> [Term] {
         terms.filter(\.isQuoted)
     }
 
     /// A short stretch of `text` around the first match, for showing why a search found the entry; nil without a match.
-    static func excerpt(of text: String, terms: [Term]) -> String? {
+    public static func excerpt(of text: String, terms: [Term]) -> String? {
         guard let match = ranges(of: terms, in: text).min(by: { $0.lowerBound < $1.lowerBound }) else { return nil }
         var start = text.index(match.lowerBound, offsetBy: -excerptLeadIn, limitedBy: text.startIndex) ?? text.startIndex
         if start > text.startIndex {
@@ -104,7 +104,7 @@ enum EntrySearch {
 
     /// Every whole-word occurrence of every term in `text`, for highlighting. A two-word term spans both words and
     /// whatever sits between them ("balanced, lifted").
-    static func ranges(of terms: [Term], in text: String) -> [Range<String.Index>] {
+    public static func ranges(of terms: [Term], in text: String) -> [Range<String.Index>] {
         guard !terms.isEmpty else { return [] }
         let words = tokens(in: text)
         var result: [Range<String.Index>] = []

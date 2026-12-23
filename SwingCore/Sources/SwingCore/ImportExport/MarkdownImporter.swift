@@ -1,18 +1,20 @@
 import Foundation
 
-struct MarkdownImporter {
-    struct ParsedEntry {
-        var mood: Double
-        var flavour: Double
-        var title: String
-        var note: String
-        var timestamp: Date
+public struct MarkdownImporter {
+    public init() {}
+
+    public struct ParsedEntry {
+        public var mood: Double
+        public var flavour: Double
+        public var title: String
+        public var note: String
+        public var timestamp: Date
     }
 
     // MARK: - Parsing
 
     /// Parses raw markdown text into diary entries by scanning for date headings and extracting mood/flavour fields or estimating them from text.
-    func parse(_ content: String) -> [ParsedEntry] {
+    public func parse(_ content: String) -> [ParsedEntry] {
         let lines = content.components(separatedBy: .newlines)
         var inDiarySection = false
         var entries: [ParsedEntry] = []

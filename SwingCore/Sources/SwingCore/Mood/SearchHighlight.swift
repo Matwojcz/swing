@@ -1,8 +1,8 @@
 import SwiftUI
 
-extension EntrySearch {
+public extension EntrySearch {
     /// Returns `text` with every occurrence of the terms given a highlight background.
-    static func highlighted(_ text: String, terms: [Term]) -> AttributedString {
+    public static func highlighted(_ text: String, terms: [Term]) -> AttributedString {
         var attributed = AttributedString(text)
         for range in ranges(of: terms, in: text) {
             if let target = Range(range, in: attributed) {

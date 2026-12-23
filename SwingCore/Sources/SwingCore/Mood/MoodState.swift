@@ -1,10 +1,10 @@
 import Foundation
 
 /// Descriptive only — never present this as a diagnosis or clinical assessment.
-enum MoodState {
+public enum MoodState {
     /// Returns a human-readable band label (e.g. "balanced", "lifted", "high, irritable") for the given mood and flavour values,
     /// in the words of the given lens. The PMDD lens also needs the day's place in the cycle, nil when none is logged.
-    static func label(mood: Double, flavour: Double, lens: Lens = .none, cycle: CycleCalendar.Position? = nil) -> String {
+    public static func label(mood: Double, flavour: Double, lens: Lens = .none, cycle: CycleCalendar.Position? = nil) -> String {
         switch lens {
         case .none: neutralLabel(mood: mood, flavour: flavour)
         case .bipolar: bipolarLabel(mood: mood, flavour: flavour)
@@ -14,7 +14,7 @@ enum MoodState {
 
     /// The caption for a run that is forming (`EpisodeDetector.forming`), in the lens's words. It names the state and
     /// counts days, with no target number, so it never reads as a countdown.
-    static func formingCaption(_ run: EpisodeDetector.Episode, lens: Lens, calendar: Calendar = .current) -> String {
+    public static func formingCaption(_ run: EpisodeDetector.Episode, lens: Lens, calendar: Calendar = .current) -> String {
         let days = (calendar.dateComponents([.day], from: run.startDate, to: run.endDate).day ?? 0) + 1
         switch (lens, run.type) {
         case (.bipolar, .elevated):
@@ -31,7 +31,7 @@ enum MoodState {
     /// The names search finds the day by in the given lens: its band, without flavour or cycle-day text ("very low",
     /// "hypomania"). A Bipolar balanced day at an edge also has "balanced lifted" or "balanced dipping", and the PMDD lens
     /// adds the cycle phase ("premenstrual") when a cycle is logged. Built from the same bands as `label`.
-    static func searchNames(mood: Double, lens: Lens, cycle: CycleCalendar.Position? = nil) -> [String] {
+    public static func searchNames(mood: Double, lens: Lens, cycle: CycleCalendar.Position? = nil) -> [String] {
         switch lens {
         case .none:
             return [neutralBand(mood)]
@@ -44,7 +44,7 @@ enum MoodState {
     }
 
     /// Every name `searchNames` can give in the lens, so a search for a two-word name ("very low") reads it as one.
-    static func allSearchNames(lens: Lens) -> Set<String> {
+    public static func allSearchNames(lens: Lens) -> Set<String> {
         let phases = [CycleCalendar.Phase.period, .follicular, .luteal, .premenstrual]
             .map { CycleCalendar.Position(day: 1, phase: $0) }
         var names = Set<String>()

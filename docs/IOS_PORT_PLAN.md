@@ -109,11 +109,14 @@ tags (same editor, up to four), the favourite star, period start in the PMDD len
 0. **Spikes (one session).** A throwaway iOS app signed with the free team that opens a GRDB database;
    installed and refreshed through SideStore; picks an iCloud Drive folder, keeps access after a relaunch,
    writes a file the Mac can see, and reads the Mac's file even when iCloud hasn't downloaded it to the phone.
+   Result (23 Dec, iPhone 15 Pro, installed from Xcode): database, folder access and both-way sync, including a file
+   not yet on the phone, all passed. SideStore install and re-signing still to test.
    Settles section 1 and Option A before any real work. Built on the branch `spike/ios-phase0`, kept out of main as a throwaway app: `Spikes/iOSPhase0` (steps and checklist in its
    README).
 1. **Shared core.** Move the code into `SwingCore`; the Mac app behaves exactly as before (a 1.5 release).
-   `Models/`, `Persistence/` and `AI/` already have no AppKit code, so this is mostly moving files; the Mac-only
-   code is all in views (`ContentView`, the History views, `LensTurret`, `Color+Theme`, the diagram).
+   Done: the package (`SwingCore/`) holds models, persistence, the tag set and prompt, import/export and the mood
+   names and colours, and builds for macOS and iOS. The llama.cpp classifier and `TaggingController` stay in the Mac
+   app until phase 4. `Color+Theme` (AppKit) stays too: the phone app needs its own version in phase 3.
 2. **Sync, Mac side.** Database migration (UUIDs, updated-at, deletion markers) for entries, period starts and
    diagram markers; the change files; merging; the same-day conflict notice. A "pick your sync folder" setting
    that also replaces the fixed backup path. Tested with two copies of the database on the Mac before any

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwingCore
 
 /// The mood gauge visual: a semicircular dial with a colored band running
 /// depressive -> baseline -> hype, a needle pointing at the current energy,

@@ -2,12 +2,12 @@ import Foundation
 
 /// Reads the CSV and JSON files that `ExportService` writes, so an export can be brought back in (or into another
 /// copy of Swing). Pure parsing: no UI, no database. Rows that can't be read are counted, not guessed at.
-enum ExportFileImporter {
-    enum ImportError: LocalizedError {
+public enum ExportFileImporter {
+    public enum ImportError: LocalizedError {
         case missingColumns([String])
         case notAnExport
 
-        var errorDescription: String? {
+        public var errorDescription: String? {
             switch self {
             case .missingColumns(let names):
                 "This CSV doesn't look like a Swing export: it has no \(names.joined(separator: " or ")) column."
@@ -18,9 +18,9 @@ enum ExportFileImporter {
     }
 
     /// Entries read from a file, and how many rows were left out because a value was missing or out of range.
-    struct Result {
-        var entries: [MoodEntry]
-        var skipped: Int
+    public struct Result {
+        public var entries: [MoodEntry]
+        public var skipped: Int
     }
 
     // MARK: - CSV
@@ -28,7 +28,7 @@ enum ExportFileImporter {
     /// Reads an export CSV (`id,mood,flavour,title,note,timestamp,localDate,tags,tagModelVersion,isFavourite`). Columns are found by
     /// name, so their order doesn't matter and older exports without the last columns still read; `id` is ignored,
     /// since the entries get new ones. Tags are `;`-separated.
-    static func entries(fromCSV text: String) throws -> Result {
+    public static func entries(fromCSV text: String) throws -> Result {
         // Excel and Numbers start a saved CSV with a byte-order mark, which would stick to the first column's name.
         let rows = csvRows(text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text)
         guard let header = rows.first?.map({ $0.trimmingCharacters(in: .whitespaces).lowercased() }) else {
@@ -61,7 +61,7 @@ enum ExportFileImporter {
     }
 
     /// Splits CSV text into rows of fields: quoted fields may hold commas, line breaks and doubled quotes.
-    static func csvRows(_ text: String) -> [[String]] {
+    public static func csvRows(_ text: String) -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
         var field = ""
@@ -115,7 +115,7 @@ enum ExportFileImporter {
 
     /// Reads an export JSON: a list of entries. Tags keep where they came from (`tagModelVersion`), so tags picked by
     /// hand stay hand-picked.
-    static func entries(fromJSON data: Data) throws -> Result {
+    public static func entries(fromJSON data: Data) throws -> Result {
         guard let rows = try? JSONDecoder().decode([Row].self, from: data) else { throw ImportError.notAnExport }
         var result = Result(entries: [], skipped: 0)
         for row in rows {
